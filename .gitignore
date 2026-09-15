@@ -1,0 +1,14 @@
+# Keep secrets and local environment files out of Git
+.env
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# Optional: remove this line if you want to commit a demo database
+data/feedback.db
+
+# OS clutter
+.DS_Store
+Thumbs.db

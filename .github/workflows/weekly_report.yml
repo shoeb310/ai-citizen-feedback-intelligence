@@ -1,0 +1,44 @@
+name: Weekly Feedback Report
+
+# Runs every Monday at 08:00 UTC, and can also be started manually from the Actions tab.
+on:
+  schedule:
+    - cron: "0 8 * * 1"
+  workflow_dispatch:
+
+jobs:
+  build-report:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run full feedback pipeline
+        env:
+          # Add GEMINI_API_KEY in GitHub -> Settings -> Secrets and variables -> Actions.
+          # If not set, the pipeline cleanly runs using the offline fallback.
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.5-flash-lite' }}
+        run: |
+          python src/ingest_clean.py
+          python src/ai_classifier.py
+          python src/trend_detector.py
+          python src/report_generator.py
+
+      - name: Upload weekly executive report artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: weekly-executive-report
+          path: |
+            reports/weekly_report.html
+            reports/weekly_report.pdf
+          if-no-files-found: warn
