@@ -249,6 +249,7 @@ def run_classification(
     sleep_seconds: float = 1.5,
     max_rows: int | None = None,
     model_name: str = DEFAULT_MODEL,
+    force_offline: bool = False,
 ) -> dict[str, Any]:
     """
     Classify any unanalyzed rows in `clean_feedback` and store them in `ai_analysis`.
@@ -277,7 +278,7 @@ def run_classification(
                 "sentiment_counts": _fetch_counts(conn, "sentiment"),
             }
 
-        client = _get_gemini_client()
+        client = None if force_offline else _get_gemini_client()
         used_model = model_name if client is not None else "offline-fallback"
         records_to_save = []
 

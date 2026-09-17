@@ -58,7 +58,9 @@ def ensure_data_ready() -> None:
             if not sample_csv.exists():
                 generate_dataset()
             run_ingestion(sample_csv, DB_PATH)
-            run_classification(DB_PATH)
+            # Use fast offline classification for the 478-row starter seed so cloud boot takes ~1 second
+            # (Live Gemini 3.5 Flash-Lite is still used for single-comment tests & CSV uploads!)
+            run_classification(DB_PATH, force_offline=True)
             run_anomaly_detection(DB_PATH)
             generate_reports(DB_PATH)
 
